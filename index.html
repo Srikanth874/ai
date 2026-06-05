@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Lead Capture — University Admissions</title>
+  <style>
+    :root {
+      --clr-bg: #f0f2f5;
+      --clr-card: #ffffff;
+      --clr-primary: #1e3a5f;
+      --clr-primary-light: #2d5280;
+      --clr-accent: #c45c26;
+      --clr-text: #5492e2;
+      --clr-muted: #5c6570;
+      --clr-border: #d1d5db;
+      --clr-border-focus: #1e3a5f;
+      --clr-error: #b91c1c;
+      --clr-error-bg: #fef2f2;
+      --clr-success: #15803d;
+      --clr-success-bg: #f0fdf4;
+      --clr-success-border: #bbf7d0;
+      --clr-disabled-bg: #94a3b8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 32px rgba(30, 58, 95, 0.1);
+      --transition: 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 56px;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(30, 58, 95, 0.08), transparent),
+        linear-gradient(180deg, #e8ecf1 0%, var(--clr-bg) 100%);
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+      max-width: 540px;
+    }
+
+    .page-header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clr-primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+
+    .page-header .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--clr-accent);
+    }
+
+    .page-header h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--clr-primary);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header h1 span {
+      color: var(--clr-accent);
+    }
+
+    .page-header p {
+      font-size: 15px;
+      color: var(--clr-muted);
+      line-height: 1.65;
+    }
+
+    .card {
+      background: var(--clr-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 36px 36px 40px;
+      width: 100%;
+      max-width: 580px;
+      border: 1px solid rgba(30, 58, 95, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 28px 20px 32px;
+        border-radius: var(--radius-md);
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .row-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .field-label .req {
+      color: var(--clr-accent);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--clr-text);
+      background: #fafbfc;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      outline: none;
+      appearance: none;
+    }
+
+    input[type="text"]:hover,
+    input[type="email"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: #a8b0ba;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--clr-border-focus);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    input.is-invalid,
+    select.is-invalid,
+    textarea.is-invalid {
+      border-color: var(--clr-error);
+      background: var(--clr-error-bg);
+    }
+
+    input.is-invalid:focus,
+    select.is-invalid:focus,
+    textarea.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    input.is-valid:not(:focus),
+    select.is-valid:not(:focus),
+    textarea.is-valid:not(:focus) {
+      border-color: #22c55e;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--clr-muted);
+    }
+
+    select {
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.6;
+    }
+
+    ::placeholder {
+      color: #9ca3af;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      position: relative;
+      flex: 1;
+      min-width: 72px;
+    }
+
+    .radio-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .radio-option .radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--clr-muted);
+      background: #fafbfc;
+      transition: border-color var(--transition), background var(--transition), color var(--transition), box-shadow var(--transition);
+      user-select: none;
+    }
+
+    .radio-option input[type="radio"]:checked + .radio-label {
+      border-color: var(--clr-primary);
+      background: var(--clr-primary);
+      color: #fff;
+    }
+
+    .radio-option input[type="radio"]:focus-visible + .radio-label {
+      outline: 2px solid var(--clr-accent);
+      outline-offset: 2px;
+    }
+
+    .radio-option .radio-label:hover {
+      border-color: var(--clr-primary-light);
+      color: var(--clr-primary);
+    }
+
+    .radio-option input[type="radio"]:checked + .radio-label:hover {
+      background: var(--clr-primary-light);
+      color: #fff;
+    }
+
+    .radio-group.is-invalid .radio-option .radio-label {
+      border-color: var(--clr-error);
+      background: var(--clr-error-bg);
+      color: var(--clr-error);
+    }
+
+    .radio-group.is-invalid .radio-option input[type="radio"]:checked + .radio-label {
+      background: var(--clr-error);
+      color: #fff;
+      border-color: var(--clr-error);
+    }
+
+    .radio-group.is-valid .radio-option input[type="radio"]:checked + .radio-label {
+      border-color: #22c55e;
+      background: #22c55e;
+    }
+
+    .char-counter-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .char-counter {
+      font-size: 12px;
+      color: var(--clr-muted);
+      font-variant-numeric: tabular-nums;
+      transition: color var(--transition);
+    }
+
+    .char-counter.warn {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .char-counter.over {
+      color: var(--clr-error);
+      font-weight: 600;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--clr-error);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 18px;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .error-msg.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .error-msg::before {
+      content: "!";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--clr-error);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--clr-primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--clr-primary-light);
+      box-shadow: 0 4px 16px rgba(30, 58, 95, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn-submit:focus-visible {
+      outline: 2px solid var(--clr-accent);
+      outline-offset: 3px;
+    }
+
+    .btn-submit:disabled {
+      background: var(--clr-disabled-bg);
+      cursor: not-allowed;
+      opacity: 0.72;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .success-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 0 8px;
+      gap: 14px;
+      animation: fadeInUp 0.45s ease both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--clr-success-bg);
+      border: 2px solid var(--clr-success-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-icon svg {
+      stroke: var(--clr-success);
+    }
+
+    .success-state h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--clr-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .success-state p {
+      font-size: 14px;
+      color: var(--clr-muted);
+      line-height: 1.65;
+      max-width: 360px;
+    }
+
+    .btn-reset {
+      padding: 10px 28px;
+      background: transparent;
+      border: 1.5px solid var(--clr-primary);
+      color: var(--clr-primary);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      margin-top: 4px;
+    }
+
+    .btn-reset:hover {
+      background: var(--clr-primary);
+      color: #fff;
+    }
+
+    .btn-reset:focus-visible {
+      outline: 2px solid var(--clr-accent);
+      outline-offset: 2px;
+    }
+
+    .page-footer {
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--clr-muted);
+      text-align: center;
+      max-width: 400px;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--clr-border);
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <span class="badge">University Admissions</span>
+    <h1>Start Your <span>Academic Journey</span></h1>
+    <p>Share your details below and our admissions team will help you find the right programme.</p>
+  </header>
+
+  <main>
+    <div class="card">
+
+      <div class="success-state" id="successState" tabindex="-1" aria-live="polite" aria-atomic="true">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2>Thank you for reaching out!</h2>
+        <p>We have received your enquiry. A member of our admissions team will contact you within two business days.</p>
+        <button class="btn-reset" id="btnReset" type="button">Submit another enquiry</button>
+      </div>
+
+      <form id="leadForm" novalidate autocomplete="off">
+        <div class="form-grid">
+
+          <div class="row-2col">
+            <div class="field-group">
+              <label class="field-label" for="fullName">
+                Full Name<span class="req" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder="e.g. Priya Sharma"
+                autocomplete="name"
+                required
+                aria-required="true"
+                aria-describedby="fullName-error"
+              />
+              <span class="error-msg" id="fullName-error" role="alert"></span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="email">
+                Email<span class="req" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+                aria-required="true"
+                aria-describedby="email-error"
+              />
+              <span class="error-msg" id="email-error" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="country">
+              Country<span class="req" aria-hidden="true">*</span>
+            </label>
+            <div class="select-wrapper">
+              <select id="country" name="country" required aria-required="true" aria-describedby="country-error">
+                <option value="" disabled selected>Select your country</option>
+                <option value="Afghanistan">Afghanistan</option>
+                <option value="Albania">Albania</option>
+                <option value="Algeria">Algeria</option>
+                <option value="Argentina">Argentina</option>
+                <option value="Australia">Australia</option>
+                <option value="Austria">Austria</option>
+                <option value="Bangladesh">Bangladesh</option>
+                <option value="Belgium">Belgium</option>
+                <option value="Brazil">Brazil</option>
+                <option value="Canada">Canada</option>
+                <option value="Chile">Chile</option>
+                <option value="China">China</option>
+                <option value="Colombia">Colombia</option>
+                <option value="Czech Republic">Czech Republic</option>
+                <option value="Denmark">Denmark</option>
+                <option value="Egypt">Egypt</option>
+                <option value="Ethiopia">Ethiopia</option>
+                <option value="Finland">Finland</option>
+                <option value="France">France</option>
+                <option value="Germany">Germany</option>
+                <option value="Ghana">Ghana</option>
+                <option value="Greece">Greece</option>
+                <option value="Hong Kong">Hong Kong</option>
+                <option value="Hungary">Hungary</option>
+                <option value="India">India</option>
+                <option value="Indonesia">Indonesia</option>
+                <option value="Iran">Iran</option>
+                <option value="Iraq">Iraq</option>
+                <option value="Ireland">Ireland</option>
+                <option value="Israel">Israel</option>
+                <option value="Italy">Italy</option>
+                <option value="Japan">Japan</option>
+                <option value="Jordan">Jordan</option>
+                <option value="Kenya">Kenya</option>
+                <option value="Malaysia">Malaysia</option>
+                <option value="Mexico">Mexico</option>
+                <option value="Morocco">Morocco</option>
+                <option value="Nepal">Nepal</option>
+                <option value="Netherlands">Netherlands</option>
+                <option value="New Zealand">New Zealand</option>
+                <option value="Nigeria">Nigeria</option>
+                <option value="Norway">Norway</option>
+                <option value="Pakistan">Pakistan</option>
+                <option value="Peru">Peru</option>
+                <option value="Philippines">Philippines</option>
+                <option value="Poland">Poland</option>
+                <option value="Portugal">Portugal</option>
+                <option value="Romania">Romania</option>
+                <option value="Russia">Russia</option>
+                <option value="Saudi Arabia">Saudi Arabia</option>
+                <option value="Singapore">Singapore</option>
+                <option value="South Africa">South Africa</option>
+                <option value="South Korea">South Korea</option>
+                <option value="Spain">Spain</option>
+                <option value="Sri Lanka">Sri Lanka</option>
+                <option value="Sweden">Sweden</option>
+                <option value="Switzerland">Switzerland</option>
+                <option value="Thailand">Thailand</option>
+                <option value="Turkey">Turkey</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Ukraine">Ukraine</option>
+                <option value="United Arab Emirates">United Arab Emirates</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="United States">United States</option>
+                <option value="Vietnam">Vietnam</option>
+                <option value="Zimbabwe">Zimbabwe</option>
+              </select>
+            </div>
+            <span class="error-msg" id="country-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" id="courseLevel-label">
+              Course Level<span class="req" aria-hidden="true">*</span>
+            </span>
+            <div
+              class="radio-group"
+              id="courseLevel"
+              role="radiogroup"
+              aria-labelledby="courseLevel-label"
+              aria-describedby="courseLevel-error"
+              aria-required="true"
+            >
+              <div class="radio-option">
+                <input type="radio" name="courseLevel" id="ug" value="UG" required />
+                <label class="radio-label" for="ug">UG</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="courseLevel" id="pg" value="PG" />
+                <label class="radio-label" for="pg">PG</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="courseLevel" id="phd" value="PhD" />
+                <label class="radio-label" for="phd">PhD</label>
+              </div>
+            </div>
+            <span class="error-msg" id="courseLevel-error" role="alert"></span>
+          </div>
+
+          <hr class="section-divider" aria-hidden="true" />
+
+          <div class="field-group">
+            <label class="field-label" for="preferredUniversity">
+              Preferred University<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="preferredUniversity"
+              name="preferredUniversity"
+              placeholder="e.g. University of Melbourne"
+              required
+              aria-required="true"
+              aria-describedby="preferredUniversity-error"
+            />
+            <span class="error-msg" id="preferredUniversity-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="message">
+              Message<span class="req" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              placeholder="Tell us about your academic interests, goals, or questions…"
+              maxlength="300"
+              required
+              aria-required="true"
+              aria-describedby="message-error message-counter"
+            ></textarea>
+            <div class="char-counter-row">
+              <span class="char-counter" id="message-counter" aria-live="polite">0 / 300</span>
+            </div>
+            <span class="error-msg" id="message-error" role="alert"></span>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnSubmit" disabled>
+            Submit Enquiry
+          </button>
+
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <p>Your information is kept confidential and will not be shared with third parties.</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const form = document.getElementById("leadForm");
+    const successState = document.getElementById("successState");
+    const btnReset = document.getElementById("btnReset");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const charCounter = document.getElementById("message-counter");
+    const MSG_MAX = 300;
+
+    const inputs = {
+      fullName: document.getElementById("fullName"),
+      email: document.getElementById("email"),
+      country: document.getElementById("country"),
+      courseLevel: document.getElementById("courseLevel"),
+      preferredUniversity: document.getElementById("preferredUniversity"),
+      message: document.getElementById("message"),
+    };
+
+    const fieldNames = [
+      "fullName",
+      "email",
+      "country",
+      "courseLevel",
+      "preferredUniversity",
+      "message",
+    ];
+
+    const validators = {
+      fullName(value) {
+        const v = value.trim();
+        if (!v) return "Full name is required.";
+        if (v.length < 2) return "Name must be at least 2 characters.";
+        return "";
+      },
+      email(value) {
+        const v = value.trim();
+        if (!v) return "Email address is required.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
+          return "Please enter a valid email address.";
+        }
+        return "";
+      },
+      country(value) {
+        if (!value) return "Please select your country.";
+        return "";
+      },
+      courseLevel(groupEl) {
+        if (!groupEl.querySelector('input[type="radio"]:checked')) {
+          return "Please select a course level.";
+        }
+        return "";
+      },
+      preferredUniversity(value) {
+        if (!value.trim()) return "Please enter a preferred university.";
+        return "";
+      },
+      message(value) {
+        if (!value.trim()) return "Please enter a message.";
+        if (value.length > MSG_MAX) {
+          return "Message must be 300 characters or fewer.";
+        }
+        return "";
+      },
+    };
+
+    function getFieldError(fieldName) {
+      if (fieldName === "courseLevel") {
+        return validators.courseLevel(inputs.courseLevel);
+      }
+      return validators[fieldName](inputs[fieldName].value);
+    }
+
+    function showError(fieldName, message) {
+      const errorEl = document.getElementById(fieldName + "-error");
+      if (!errorEl) return;
+
+      errorEl.textContent = message;
+      errorEl.classList.add("visible");
+
+      if (fieldName === "courseLevel") {
+        inputs.courseLevel.classList.add("is-invalid");
+        inputs.courseLevel.classList.remove("is-valid");
+      } else {
+        const el = inputs[fieldName];
+        el.classList.add("is-invalid");
+        el.classList.remove("is-valid");
+        el.setAttribute("aria-invalid", "true");
+      }
+    }
+
+    function clearError(fieldName) {
+      const errorEl = document.getElementById(fieldName + "-error");
+      if (!errorEl) return;
+
+      errorEl.textContent = "";
+      errorEl.classList.remove("visible");
+
+      if (fieldName === "courseLevel") {
+        inputs.courseLevel.classList.remove("is-invalid");
+        inputs.courseLevel.classList.add("is-valid");
+      } else {
+        const el = inputs[fieldName];
+        el.classList.remove("is-invalid");
+        el.classList.add("is-valid");
+        el.setAttribute("aria-invalid", "false");
+      }
+    }
+
+    function validateField(fieldName) {
+      const error = getFieldError(fieldName);
+      if (error) {
+        showError(fieldName, error);
+        return false;
+      }
+      clearError(fieldName);
+      return true;
+    }
+
+    function isFormValid() {
+      return fieldNames.every(function (name) {
+        return getFieldError(name) === "";
+      });
+    }
+
+    function updateSubmitButton() {
+      btnSubmit.disabled = !isFormValid();
+    }
+
+    function validateAll() {
+      let allValid = true;
+      fieldNames.forEach(function (name) {
+        if (!validateField(name)) allValid = false;
+      });
+      updateSubmitButton();
+      return allValid;
+    }
+
+    function updateCharCounter() {
+      const len = inputs.message.value.length;
+      charCounter.textContent = len + " / " + MSG_MAX;
+      charCounter.classList.remove("warn", "over");
+      if (len >= MSG_MAX) {
+        charCounter.classList.add("over");
+      } else if (len >= MSG_MAX * 0.8) {
+        charCounter.classList.add("warn");
+      }
+    }
+
+    inputs.message.addEventListener("input", function () {
+      updateCharCounter();
+      validateField("message");
+      updateSubmitButton();
+    });
+
+    ["fullName", "email", "preferredUniversity"].forEach(function (name) {
+      inputs[name].addEventListener("input", function () {
+        validateField(name);
+        updateSubmitButton();
+      });
+      inputs[name].addEventListener("blur", function () {
+        validateField(name);
+        updateSubmitButton();
+      });
+    });
+
+    inputs.country.addEventListener("change", function () {
+      validateField("country");
+      updateSubmitButton();
+    });
+
+    inputs.courseLevel.addEventListener("change", function () {
+      validateField("courseLevel");
+      updateSubmitButton();
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (!validateAll()) {
+        const firstInvalid =
+          form.querySelector('[aria-invalid="true"]') ||
+          form.querySelector(".is-invalid");
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const selectedLevel = inputs.courseLevel.querySelector(
+        'input[type="radio"]:checked'
+      );
+
+      const formData = {
+        fullName: inputs.fullName.value.trim(),
+        email: inputs.email.value.trim(),
+        country: inputs.country.value,
+        courseLevel: selectedLevel ? selectedLevel.value : "",
+        preferredUniversity: inputs.preferredUniversity.value.trim(),
+        message: inputs.message.value.trim(),
+      };
+
+      console.log(JSON.stringify(formData, null, 2));
+
+      form.hidden = true;
+      successState.style.display = "flex";
+      successState.focus();
+    });
+
+    btnReset.addEventListener("click", function () {
+      form.reset();
+
+      fieldNames.forEach(function (name) {
+        if (name === "courseLevel") {
+          inputs.courseLevel.classList.remove("is-invalid", "is-valid");
+        } else {
+          inputs[name].classList.remove("is-invalid", "is-valid");
+          inputs[name].removeAttribute("aria-invalid");
+        }
+      });
+
+      document.querySelectorAll(".error-msg").forEach(function (el) {
+        el.textContent = "";
+        el.classList.remove("visible");
+      });
+
+      updateCharCounter();
+      btnSubmit.disabled = true;
+
+      successState.style.display = "none";
+      form.hidden = false;
+      inputs.fullName.focus();
+    });
+
+    updateCharCounter();
+    updateSubmitButton();
+  </script>
+
+</body>
+</html>
